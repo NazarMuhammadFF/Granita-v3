@@ -1,107 +1,112 @@
 "use client";
 
-import { useRef, useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import gsap from "gsap";
+import Link from "next/link";
 
 export default function Scene5() {
-  const [wiped, setWiped] = useState(false);
-  const wipeTimer = useRef<NodeJS.Timeout | null>(null);
+  const [isWiped, setIsWiped] = useState(false);
+  const wipeTimeline = useRef<gsap.core.Timeline | null>(null);
+  const containerRef = useRef<HTMLElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
-  const flashRef = useRef<HTMLDivElement>(null);
+  const ctx = useRef<gsap.Context | null>(null);
 
-  const handleHoverEnter = () => {
-    if (wiped) return;
-    // Shake the whole body
-    gsap.to(document.body, { x: 4, y: -4, rotation: 0.5, duration: 0.05, repeat: -1, yoyo: true });
-    
-    // Start 3 second wipe timer
-    wipeTimer.current = setTimeout(() => {
-      executeWipe();
-    }, 3000);
-  };
+  useEffect(() => {
+    ctx.current = gsap.context(() => {}, containerRef);
+    return () => ctx.current?.revert();
+  }, []);
 
-  const handleHoverLeave = () => {
-    if (wiped) return;
-    // Stop shaking
-    gsap.killTweensOf(document.body);
-    gsap.to(document.body, { x: 0, y: 0, rotation: 0, duration: 0.1 });
-    
-    // Cancel wipe timer
-    if (wipeTimer.current) {
-      clearTimeout(wipeTimer.current);
+  const triggerWipe = () => {
+    if (wipeTimeline.current) return; // Prevent double-clicks
+
+    if (ctx.current) {
+      ctx.current.add(() => {
+        wipeTimeline.current = gsap.timeline({
+          onComplete: () => setIsWiped(true),
+        });
+
+        // 1. Flash: instantly white, opacity 1
+        wipeTimeline.current.set(overlayRef.current, {
+          backgroundColor: "#ffffff",
+          opacity: 1,
+          scaleY: 1,
+          scaleX: 1,
+        });
+
+        // 2. Collapse Y: flatten into horizontal line over 0.3s
+        wipeTimeline.current.to(overlayRef.current, {
+          scaleY: 0.005,
+          duration: 0.3,
+          ease: "power2.inOut",
+        });
+
+        // 3. Collapse X: shrink into dot over 0.2s
+        wipeTimeline.current.to(overlayRef.current, {
+          scaleX: 0,
+          duration: 0.2,
+          ease: "power2.in",
+        });
+      });
     }
   };
 
-  const executeWipe = () => {
-    if (wiped) return;
-    setWiped(true);
-    
-    // Stop shaking
-    gsap.killTweensOf(document.body);
-    gsap.to(document.body, { x: 0, y: 0, rotation: 0, duration: 0 });
-
-    // CRT collapse animation
-    const tl = gsap.timeline();
-    tl.to(flashRef.current, { backgroundColor: "#ffffff", opacity: 1, duration: 0.1 })
-      .to(document.body, { overflow: "hidden", duration: 0 }) // lock scroll
-      .to(overlayRef.current, {
-        scaleY: 0.005,
-        duration: 0.4,
-        ease: "power2.inOut",
-        backgroundColor: "#ffffff"
-      }, "+=0.1")
-      .to(overlayRef.current, {
-        scaleX: 0,
-        opacity: 0,
-        duration: 0.3,
-        ease: "power3.in"
-      }, "+=0.1")
-      .to(".wipe-text", { opacity: 1, duration: 2, ease: "power2.out" });
-  };
-
   return (
-    <section className="min-h-screen w-full flex items-center justify-center relative z-20 bg-obsidian">
-      
-      {/* Wipe Overlay covering everything when triggered */}
-      <div 
-        ref={overlayRef}
-        className="fixed inset-0 z-50 pointer-events-none opacity-0 flex items-center justify-center bg-obsidian"
-        style={{ transformOrigin: "center center" }}
-      >
-         <div ref={flashRef} className="absolute inset-0 opacity-0" />
-      </div>
+    <section
+      ref={containerRef}
+      className="h-screen w-full flex flex-col items-center justify-center relative overflow-hidden"
+    >
+      {/* Glitch Keyframes */}
+      <style>{`
+        @keyframes glitch {
+          0% { transform: translate(0) }
+          20% { transform: translate(-2px, 2px) }
+          40% { transform: translate(-2px, -2px) }
+          60% { transform: translate(2px, 2px) }
+          80% { transform: translate(2px, -2px) }
+          100% { transform: translate(0) }
+        }
+        .hover-glitch:hover span {
+          animation: glitch 0.3s cubic-bezier(.25, .46, .45, .94) both infinite;
+          display: inline-block;
+        }
+        @keyframes blink {
+          0%, 100% { opacity: 1; }
+          50% { opacity: 0; }
+        }
+        .blinking-cursor {
+          animation: blink 1s step-end infinite;
+        }
+      `}</style>
 
-      {!wiped ? (
-        <div className="flex flex-col items-center">
-          <p className="text-muted-ash font-mono text-sm tracking-widest mb-12 uppercase opacity-50">
-            End of Pitch Sequence
-          </p>
-          
-          <button
-            onMouseEnter={handleHoverEnter}
-            onMouseLeave={handleHoverLeave}
-            onClick={executeWipe}
-            className="group relative px-8 py-4 bg-transparent border border-red-900/50 rounded-none overflow-hidden transition-all duration-300 hover:border-red-500 hover:shadow-[0_0_30px_rgba(239,68,68,0.4)]"
-          >
-            <div className="absolute inset-0 bg-red-600/10 -translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out" />
-            <span className="relative font-mono text-red-500/80 group-hover:text-red-400 font-bold tracking-[0.3em] z-10 transition-colors">
-              [ INITIATE MEMORY WIPE ]
-            </span>
-          </button>
-
-          <p className="text-muted-ash font-mono text-xs mt-6 opacity-30 group-hover:opacity-100 transition-opacity">
-            Hold for 3 seconds to confirm.
-          </p>
-        </div>
-      ) : (
-        <a 
-          href="#"
-          className="wipe-text fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[60] font-mono text-crisp-white tracking-[0.5em] text-sm opacity-0 hover:text-sage-green transition-colors duration-300"
+      {/* BEFORE WIPE BUTTON */}
+      {!isWiped && (
+        <button
+          onClick={triggerWipe}
+          className="group hover-glitch relative border border-[#D62828] text-[#D62828] bg-[#D62828]/10 px-8 py-4 font-mono text-xl tracking-widest transition-all duration-300 hover:shadow-[0_0_30px_#D62828] hover:bg-[#D62828]/20 z-10"
         >
-          [ RETURN TO CANVAS ]
-        </a>
+          <span>[ INITIATE MEMORY WIPE ]</span>
+        </button>
       )}
 
+      {/* WIPE OVERLAY (CRT EFFECT) */}
+      {!isWiped && (
+        <div
+          ref={overlayRef}
+          className="fixed inset-0 z-100 pointer-events-none opacity-0 origin-center"
+        />
+      )}
+
+      {/* AFTER WIPE (ARG LINK & VOID) */}
+      {isWiped && (
+        <div className="fixed inset-0 z-110 bg-black flex items-center justify-center pointer-events-auto">
+          <Link
+            href="/"
+            className="font-mono text-sage-green opacity-50 hover:opacity-100 transition-opacity duration-1000 delay-500 cursor-pointer flex items-center"
+          >
+            [ RETURN TO CANVAS ]<span className="blinking-cursor ml-1">_</span>
+          </Link>
+        </div>
+      )}
     </section>
   );
 }

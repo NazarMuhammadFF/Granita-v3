@@ -3,16 +3,17 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import ScrambleText from "./ScrambleText";
 
 export default function Scene4() {
   const containerRef = useRef<HTMLElement>(null);
   const boxesRef = useRef<(HTMLDivElement | null)[]>([]);
+  const audioBarsRef = useRef<(SVGRectElement | null)[]>([]);
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
 
-    if (containerRef.current) {
+    // Bento Box Entrance Animation
+    const ctx = gsap.context(() => {
       gsap.fromTo(
         boxesRef.current,
         { y: 100, opacity: 0, scale: 0.95 },
@@ -20,84 +21,219 @@ export default function Scene4() {
           y: 0,
           opacity: 1,
           scale: 1,
-          duration: 1,
-          stagger: 0.2,
-          ease: "power3.out",
+          duration: 1.2,
+          stagger: 0.15,
+          ease: "back.out(1.2)",
           scrollTrigger: {
             trigger: containerRef.current,
-            start: "top 70%",
-          }
-        }
+            start: "top 75%",
+          },
+        },
       );
-    }
+
+      // Audio Visualizer Animation
+      audioBarsRef.current.forEach((bar) => {
+        if (!bar) return;
+        gsap.to(bar, {
+          scaleY: () => 0.2 + Math.random() * 0.8,
+          duration: () => 0.3 + Math.random() * 0.4,
+          repeat: -1,
+          yoyo: true,
+          ease: "sine.inOut",
+          transformOrigin: "bottom center",
+        });
+      });
+    }, containerRef);
+
+    return () => ctx.revert();
   }, []);
 
   return (
-    <section ref={containerRef} className="min-h-screen w-full py-32 px-6 flex flex-col items-center justify-center relative z-10">
-      <div className="text-center mb-16">
-        <ScrambleText as="h2" text="TECHNICAL FEASIBILITY" className="text-4xl md:text-5xl font-bold tracking-tight text-gradient mb-6" />
-        <p className="text-muted-ash font-light text-lg">System Architecture & Scalability</p>
+    <section
+      ref={containerRef}
+      className="min-h-screen w-full flex flex-col items-center justify-center py-24 px-6 md:px-20 relative"
+    >
+      <div className="text-center mb-12">
+        <h2
+          className="text-4xl md:text-5xl font-bold tracking-widest text-white mb-4"
+          style={{ fontFamily: "Inter, sans-serif" }}
+        >
+          TECHNICAL FEASIBILITY
+        </h2>
+        <p className="text-sage-green font-mono text-sm md:text-base">
+          System Architecture & Scalability
+        </p>
       </div>
 
-      <div className="w-full max-w-5xl grid grid-cols-1 md:grid-cols-2 gap-6 auto-rows-[250px]">
-        
-        {/* Box 1 (Engine) - Large span */}
-        <div 
-          ref={el => { boxesRef.current[0] = el }}
-          className="glass-panel p-8 md:col-span-2 group hover:bg-white/5 transition-colors overflow-hidden relative"
+      <div className="w-full max-w-6xl grid grid-cols-1 md:grid-cols-3 gap-6 mt-12">
+        {/* BOX 1: CORE ENGINE */}
+        <div
+          ref={(el) => {
+            boxesRef.current[0] = el;
+          }}
+          className="relative overflow-hidden bg-white/5 backdrop-blur-lg border border-white/10 rounded-3xl p-8 group transition-all duration-500 hover:bg-white/10 hover:-translate-y-2 hover:border-white/30 md:col-span-2 min-h-75 flex flex-col justify-end"
         >
-          <div className="absolute top-0 right-0 w-32 h-32 bg-sage-green/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 group-hover:bg-sage-green/20 transition-all duration-700" />
-          <ScrambleText as="h3" text="CORE ENGINE: UNITY (C#)" className="text-2xl font-bold text-crisp-white mb-4" />
-          <p className="text-muted-ash text-lg md:text-xl leading-relaxed max-w-3xl">
-            Dioptimalkan untuk rendering 2.5D Top-Down Isometric dengan performa stabil di PC mahasiswa berspesifikasi menengah.
-          </p>
-          <div className="absolute bottom-6 right-8 opacity-20 group-hover:opacity-40 transition-opacity">
-            <svg viewBox="0 0 24 24" className="w-24 h-24 text-sage-green fill-current">
-              <rect x="2" y="2" width="20" height="20" rx="4" />
-              <path d="M7 12h10M12 7v10" stroke="var(--color-obsidian)" strokeWidth="2" strokeLinecap="round" />
-            </svg>
+          {/* Visual Tech: 2.5D Isometric Grid / Wireframe */}
+          <div className="absolute inset-0 z-0 flex items-center justify-center opacity-30 group-hover:opacity-60 transition-opacity duration-1000 overflow-hidden perspective-1000">
+            <div className="w-64 h-64 border-2 border-white/20 grid grid-cols-4 grid-rows-4 rotate-x-60 rotate-z-45 animate-[spin_20s_linear_infinite]">
+              {Array.from({ length: 16 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="border border-white/10 group-hover:border-sage-green/30 transition-colors duration-500"
+                ></div>
+              ))}
+            </div>
+            {/* Glowing core */}
+            <div className="absolute w-24 h-24 bg-sage-green rounded-full blur-[80px] opacity-20 group-hover:opacity-40 transition-opacity duration-500 animate-pulse"></div>
+          </div>
+
+          <div className="relative z-10 w-full md:w-3/4">
+            <h3 className="text-white font-mono text-xl md:text-2xl font-bold mb-4 drop-shadow-[0_2px_10px_rgba(255,255,255,0.2)]">
+              CORE ENGINE: UNITY (C#)
+            </h3>
+            <p className="text-gray-400 group-hover:text-gray-200 transition-colors duration-500 leading-relaxed">
+              Dioptimalkan untuk rendering 2.5D Top-Down Isometric dengan
+              performa stabil di PC mahasiswa berspesifikasi menengah.
+            </p>
           </div>
         </div>
 
-        {/* Box 2 (Audio) */}
-        <div 
-          ref={el => { boxesRef.current[1] = el }}
-          className="glass-panel p-8 group hover:bg-white/5 transition-colors relative overflow-hidden"
+        {/* BOX 2: SPATIAL AUDIO */}
+        <div
+          ref={(el) => {
+            boxesRef.current[1] = el;
+          }}
+          className="relative overflow-hidden bg-white/5 backdrop-blur-lg border border-white/10 rounded-3xl p-8 group transition-all duration-500 hover:bg-white/10 hover:-translate-y-2 hover:border-white/30 md:col-span-1 min-h-75 flex flex-col justify-end"
         >
-          <ScrambleText as="h3" text="SPATIAL AUDIO" className="text-xl font-bold text-crisp-white mb-4 z-10 relative" />
-          <p className="text-muted-ash leading-relaxed z-10 relative">
-            Desain suara memegang peran krusial dalam menyampaikan the invisible horrors dari Alterworld.
-          </p>
-          {/* Audio Wave abstract SVG */}
-          <svg viewBox="0 0 100 50" className="absolute bottom-6 left-8 w-32 h-16 opacity-30 group-hover:opacity-60 transition-opacity z-0">
-             <path d="M0 25 Q 10 0, 20 25 T 40 25 T 60 25 T 80 25 T 100 25" fill="none" stroke="var(--color-corporate-blue)" strokeWidth="3" />
-             <path d="M0 25 Q 15 50, 30 25 T 60 25 T 90 25 T 120 25" fill="none" stroke="var(--color-sage-green)" strokeWidth="2" opacity="0.6"/>
-          </svg>
-        </div>
-
-        {/* Box 3 (Scalability) */}
-        <div 
-          ref={el => { boxesRef.current[2] = el }}
-          className="glass-panel p-8 group hover:bg-white/5 transition-colors relative overflow-hidden"
-        >
-          <ScrambleText as="h3" text="POST-GEMASTIK ROADMAP" className="text-xl font-bold text-crisp-white mb-4 z-10 relative" />
-          <p className="text-muted-ash leading-relaxed z-10 relative">
-            Arsitektur kode dirancang modular untuk ekspansi fakultas tambahan dan potensi rilis komersial B2B (kampanye kesehatan mental Universitas).
-          </p>
-          {/* Branching abstract SVG */}
-          <div className="absolute bottom-6 right-8 opacity-20 group-hover:opacity-40 transition-opacity z-0">
-            <svg viewBox="0 0 50 50" className="w-16 h-16 fill-none stroke-corporate-blue" strokeWidth="2">
-              <path d="M10 40 L10 10 L40 10" />
-              <circle cx="10" cy="40" r="4" fill="currentColor" />
-              <circle cx="10" cy="10" r="4" fill="currentColor" />
-              <circle cx="40" cy="10" r="4" fill="currentColor" />
-              <path d="M10 25 L30 25" />
-              <circle cx="30" cy="25" r="3" fill="currentColor" />
+          {/* Visual Tech: Audio Visualizer */}
+          <div className="absolute top-8 right-8 z-0">
+            <svg
+              width="80"
+              height="60"
+              viewBox="0 0 80 60"
+              className="overflow-visible"
+            >
+              {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+                <rect
+                  key={i}
+                  ref={(el) => {
+                    audioBarsRef.current[i] = el;
+                  }}
+                  x={i * 12}
+                  y="0"
+                  width="6"
+                  height="60"
+                  rx="3"
+                  fill="#00A8E8"
+                  className="opacity-50 group-hover:opacity-100 group-hover:shadow-[0_0_15px_#00A8E8] transition-all duration-300"
+                />
+              ))}
             </svg>
+            <div className="absolute inset-0 bg-corporate-blue blur-3xl opacity-0 group-hover:opacity-20 transition-opacity duration-500"></div>
+          </div>
+
+          <div className="relative z-10">
+            <h3 className="text-white font-mono text-xl md:text-2xl font-bold mb-4">
+              SPATIAL AUDIO
+            </h3>
+            <p className="text-gray-400 group-hover:text-gray-200 transition-colors duration-500 leading-relaxed text-sm">
+              Desain suara memegang peran krusial dalam menyampaikan the
+              invisible horrors dari Alterworld.
+            </p>
           </div>
         </div>
 
+        {/* BOX 3: SCALABILITY & ROADMAP */}
+        <div
+          ref={(el) => {
+            boxesRef.current[2] = el;
+          }}
+          className="relative overflow-hidden bg-white/5 backdrop-blur-lg border border-white/10 rounded-3xl p-8 group transition-all duration-500 hover:bg-white/10 hover:-translate-y-2 hover:border-white/30 md:col-span-3 min-h-62.5 flex flex-col justify-between"
+        >
+          <div className="relative z-10 max-w-2xl">
+            <h3 className="text-sage-green font-mono text-xl md:text-2xl font-bold mb-4 drop-shadow-[0_2px_10px_rgba(132,165,157,0.3)]">
+              POST-GEMASTIK ROADMAP
+            </h3>
+            <p className="text-gray-400 group-hover:text-gray-200 transition-colors duration-500 leading-relaxed">
+              Arsitektur kode dirancang modular untuk ekspansi fakultas tambahan
+              dan potensi rilis komersial B2B (kampanye kesehatan mental
+              Universitas).
+            </p>
+          </div>
+
+          {/* Visual Tech: Node Network / Timeline */}
+          <div className="relative z-0 mt-8 w-full h-12 flex items-center">
+            <svg width="100%" height="24" className="overflow-visible">
+              {/* Background track */}
+              <line
+                x1="10"
+                y1="12"
+                x2="98%"
+                y2="12"
+                stroke="rgba(255,255,255,0.1)"
+                strokeWidth="2"
+                strokeDasharray="6 6"
+              />
+
+              {/* Animated glowing path on hover */}
+              <line
+                x1="10"
+                y1="12"
+                x2="98%"
+                y2="12"
+                stroke="#84A59D"
+                strokeWidth="2"
+                strokeDasharray="1000"
+                strokeDashoffset="1000"
+                className="group-hover:animate-[drawPath_3s_ease-in-out_infinite]"
+                style={{ filter: "drop-shadow(0 0 8px rgba(132,165,157,0.8))" }}
+              />
+
+              {/* Nodes */}
+              <circle
+                cx="10%"
+                cy="12"
+                r="5"
+                fill="#84A59D"
+                className="group-hover:drop-shadow-[0_0_10px_#84A59D] transition-all duration-300"
+              />
+              <circle
+                cx="50%"
+                cy="12"
+                r="5"
+                fill="#00A8E8"
+                className="group-hover:drop-shadow-[0_0_10px_#00A8E8] transition-all duration-300"
+              />
+              <circle
+                cx="90%"
+                cy="12"
+                r="5"
+                fill="white"
+                className="group-hover:drop-shadow-[0_0_10px_white] transition-all duration-300"
+              />
+            </svg>
+          </div>
+        </div>
       </div>
+
+      {/* Internal CSS for specific animations */}
+      <style
+        dangerouslySetInnerHTML={{
+          __html: `
+        .perspective-1000 {
+           perspective: 1000px;
+        }
+        .rotate-x-60 {
+           transform: rotateX(60deg) rotateZ(45deg);
+        }
+        @keyframes drawPath {
+           0% { stroke-dashoffset: 1000; }
+           50% { stroke-dashoffset: 0; }
+           100% { stroke-dashoffset: -1000; }
+        }
+      `,
+        }}
+      />
     </section>
   );
 }
