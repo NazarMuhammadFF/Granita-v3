@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import SmoothScrolling from "@/components/SmoothScrolling";
+import AudioPlayer from "@/components/AudioPlayer";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -30,23 +31,26 @@ export default function RootLayout({
       >
         <div className="fixed inset-0 pointer-events-none -z-10 overflow-hidden bg-obsidian">
           {/* Ambient Glowing Orbs */}
-          <div 
+          <div
             className="absolute -top-[20%] -left-[10%] w-[70vw] h-[70vw] rounded-full mix-blend-screen opacity-30 blur-[120px] animate-pulse"
-            style={{ 
-              background: "radial-gradient(circle, var(--color-sage-green) 0%, transparent 70%)",
-              animationDuration: "10s"
-            }} 
+            style={{
+              background:
+                "radial-gradient(circle, var(--color-sage-green) 0%, transparent 70%)",
+              animationDuration: "10s",
+            }}
           />
-          <div 
+          <div
             className="absolute -bottom-[20%] -right-[10%] w-[80vw] h-[80vw] rounded-full mix-blend-screen opacity-20 blur-[150px] animate-pulse"
-            style={{ 
-              background: "radial-gradient(circle, var(--color-corporate-blue) 0%, transparent 70%)",
+            style={{
+              background:
+                "radial-gradient(circle, var(--color-corporate-blue) 0%, transparent 70%)",
               animationDuration: "15s",
-              animationDelay: "3s"
-            }} 
+              animationDelay: "3s",
+            }}
           />
         </div>
         <SmoothScrolling>{children}</SmoothScrolling>
+        <AudioPlayer />
       </body>
     </html>
   );

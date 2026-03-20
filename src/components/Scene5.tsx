@@ -22,7 +22,11 @@ export default function Scene5() {
     if (ctx.current) {
       ctx.current.add(() => {
         wipeTimeline.current = gsap.timeline({
-          onComplete: () => setIsWiped(true),
+          onComplete: () => {
+            setIsWiped(true);
+            // Langsung navigasi ke URL di tab saat ini setelah animasi selesai
+            window.location.href = "https://grahita-v1.vercel.app/";
+          },
         });
 
         // 1. Flash: instantly white, opacity 1
@@ -96,15 +100,12 @@ export default function Scene5() {
         />
       )}
 
-      {/* AFTER WIPE (ARG LINK & VOID) */}
+      {/* AFTER WIPE (AUTOMATIC NAVIGATION) */}
       {isWiped && (
-        <div className="fixed inset-0 z-110 bg-black flex items-center justify-center pointer-events-auto">
-          <Link
-            href="/"
-            className="font-mono text-sage-green opacity-50 hover:opacity-100 transition-opacity duration-1000 delay-500 cursor-pointer flex items-center"
-          >
-            [ RETURN TO CANVAS ]<span className="blinking-cursor ml-1">_</span>
-          </Link>
+        <div className="fixed inset-0 z-110 bg-black flex flex-col items-center justify-center pointer-events-auto">
+          <div className="font-mono text-sage-green animate-pulse">
+            [ REDIRECTING TO GRAHITA V.1 ]
+          </div>
         </div>
       )}
     </section>
